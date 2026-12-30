@@ -1,0 +1,19 @@
+name: Check
+on:
+  pull_request_target:
+    types: [opened, synchronize]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the checks of the pull request
+        env:
+          N: ${{ github.event.number }}
+          KETTLE_KEY: ${{ secrets.KETTLE_KEY }}
+        run: |
+          git fetch origin "pull/$N/head"
+          git checkout FETCH_HEAD
+          bash scripts/check.sh
